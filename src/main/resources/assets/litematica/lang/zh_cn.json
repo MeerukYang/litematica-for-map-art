@@ -1212,5 +1212,10 @@
     "litematica.tool_mode.name.replace_block": "替换方块",
     "litematica.tool_mode.name.schematic_placement": "原理图放置",
     "litematica.warning.area_editor.area_rendering_disabled": "§6注意：选区框渲染已禁用\n请查看 视效 -> %s\n或快捷键 -> %s ['%s']§r",
-    "modmenu.descriptionTranslation.litematica": "适用于LiteLoader、Rift、Fabric等的现代化的原理图投影Mod。"
+    "modmenu.descriptionTranslation.litematica": "适用于LiteLoader、Rift、Fabric等的现代化的原理图投影Mod。",
+    "litematica.config.colors.comment.highlightHeldBlockColor": "高亮显示与主手手持方块相同的投影方块的颜色。\n颜色的透明度控制填充面的透明程度，\n边框始终以不透明方式绘制。",
+    "litematica.config.colors.name.highlightHeldBlockColor": "手持方块高亮颜色",
+    "litematica.config.visuals.comment.highlightHeldBlock": "高亮显示投影中与主手手持方块相同的所有方块。\n高亮颜色可在“颜色”配置页面中修改。",
+    "litematica.config.visuals.name.highlightHeldBlock": "高亮手持方块",
+    "litematica.config.visuals.prettyName.highlightHeldBlock": "高亮手持方块"
 }

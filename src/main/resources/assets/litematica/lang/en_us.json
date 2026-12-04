@@ -1212,5 +1212,10 @@
     "litematica.tool_mode.name.replace_block": "Replace block",
     "litematica.tool_mode.name.schematic_placement": "Schematic Placement",
     "litematica.warning.area_editor.area_rendering_disabled": "Note: The Area Selection boxes rendering is currently disabled\nSee Visuals -> %s, or Hotkeys -> %s ['%s']",
-    "modmenu.descriptionTranslation.litematica": "A modern schematic mod for LiteLoader, Rift, Fabric etc."
+    "modmenu.descriptionTranslation.litematica": "A modern schematic mod for LiteLoader, Rift, Fabric etc.",
+    "litematica.config.colors.comment.highlightHeldBlockColor": "The color of the highlight for blocks that match the block held in your main hand.\nThe alpha value controls the transparency of the filled sides;\nthe outline is always drawn at full opacity.",
+    "litematica.config.colors.name.highlightHeldBlockColor": "Held Block Highlight Color",
+    "litematica.config.visuals.comment.highlightHeldBlock": "Highlight all schematic blocks that match the block you are currently holding in your main hand.\nThe highlight color can be changed on the Colors config page.",
+    "litematica.config.visuals.name.highlightHeldBlock": "Highlight Held Block",
+    "litematica.config.visuals.prettyName.highlightHeldBlock": "Highlight Held Block"
 }

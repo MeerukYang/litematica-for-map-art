@@ -56,6 +56,7 @@ import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
 import fi.dy.masa.litematica.render.RenderUtils;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacementManager.PlacementPart;
+import fi.dy.masa.litematica.util.HeldBlockHighlight;
 import fi.dy.masa.litematica.util.IgnoreBlockRegistry;
 import fi.dy.masa.litematica.util.OverlayType;
 import fi.dy.masa.litematica.util.PositionUtils;
@@ -95,6 +96,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 
 	private boolean needsUpdate;
 	private boolean needsImmediateUpdate;
+	private int builtHighlightGeneration = -1;
 
 	protected ChunkRendererSchematicVbo(WorldSchematic world, IWorldSchematicRenderer worldRenderer)
 	{
@@ -134,6 +136,11 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 	public EnumSet<OverlayRenderType> getOverlayTypes()
 	{
 		return this.existingOverlays;
+	}
+
+	protected int getBuiltHighlightGeneration()
+	{
+		return this.builtHighlightGeneration;
 	}
 
 	protected ChunkRenderDataSchematic getChunkRenderData()
@@ -340,6 +347,7 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 //        this.profiler = profiler;
 		this.getProfiler().push("rebuild_chunk");
 		ChunkRenderDataSchematic data = new ChunkRenderDataSchematic();
+		this.builtHighlightGeneration = HeldBlockHighlight.getGeneration();
 		task.getLock().lock();
 
 		try
@@ -622,16 +630,20 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 
 			this.overlayColor = getOverlayColor(type);
 
-			if (this.overlayColor != null)
+			if (this.overlayColor != null && !this.shouldCullOverlayPos(pos, stateSchematic, stateClient))
 			{
-				if (this.shouldCullOverlayPos(pos, stateSchematic, stateClient))
-				{
-					this.getProfiler().pop();
-					return;
-				}
-
 				this.renderOverlay(type, pos, stateSchematic, missing, data, chunkMeshData, pack);
 			}
+		}
+
+		// Only highlight blocks that are still missing from the client world.
+		// Blocks that have already been placed correctly would otherwise get an
+		// unnecessary highlight, and wrongly placed blocks are already covered
+		// by the schematic verifier overlay colors.
+		if (clientHasAir && HeldBlockHighlight.matches(stateSchematic) && this.shouldRenderHeldBlockHighlight(pos, stateSchematic))
+		{
+			this.getProfiler().popPush("render_build_held_block_highlight");
+			this.renderHeldBlockHighlight(pos, stateSchematic, data, pack);
 		}
 
 		this.getProfiler().pop();
@@ -936,6 +948,76 @@ public class ChunkRendererSchematicVbo implements AutoCloseable
 		}
 
 		this.getProfiler().pop();
+	}
+
+	private boolean shouldRenderHeldBlockHighlight(BlockPos pos, BlockState stateSchematic)
+	{
+		// Don't generate overlay geometry for blocks that are fully enclosed by
+		// other blocks; none of their faces can be visible anyway.
+		for (Direction side : fi.dy.masa.malilib.util.position.PositionUtils.ALL_DIRECTIONS)
+		{
+			if (DataManager.getRenderLayerRange().isPositionAtRenderEdgeOnSide(pos, side) ||
+				Block.shouldRenderFace(stateSchematic, this.schematicWorldView.getBlockState(pos.relative(side)), side))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	protected void renderHeldBlockHighlight(BlockPos pos, BlockState stateSchematic,
+	                                        @Nonnull ChunkRenderDataSchematic data,
+	                                        ChunkRenderDispatcherBuffers pack)
+	{
+		Color4f color = HeldBlockHighlight.getColor();
+
+		if (color == null)
+		{
+			return;
+		}
+
+		this.overlayColor = color;
+		BlockPos.MutableBlockPos relPos = this.getChunkRelativePosition(pos);
+		List<BlockStateModelPart> modelParts = this.worldRenderer.getModelParts(relPos, stateSchematic, this.rand);
+		boolean hasModel = RenderUtils.hasQuads(modelParts);
+
+		OverlayRenderType type = OverlayRenderType.QUAD;
+		BufferBuilder buffer = this.preRenderOverlay(pack, type);
+
+		if (!data.isOverlayTypeStarted(type))
+		{
+			data.setOverlayTypeStarted(type);
+		}
+
+		if (hasModel)
+		{
+			RenderUtils.drawBlockModelQuadOverlayBatched(modelParts, stateSchematic, relPos, color, 0, buffer);
+		}
+		else
+		{
+			RenderUtils.drawBlockBoxBatchedQuads(relPos, color, 0, buffer);
+		}
+
+		// The outline is always drawn at full opacity, so that even a mostly
+		// transparent highlight color still has a visible border.
+		Color4f outlineColor = new Color4f(color.r, color.g, color.b, 1.0F);
+		type = OverlayRenderType.FAKE_OUTLINE;
+		buffer = this.preRenderOverlay(pack, type);
+
+		if (!data.isOverlayTypeStarted(type))
+		{
+			data.setOverlayTypeStarted(type);
+		}
+
+		if (hasModel)
+		{
+			RenderUtils.drawDebugBlockModelFakeOutlinesBatched(modelParts, stateSchematic, relPos, outlineColor, 0, 1.0F, buffer);
+		}
+		else
+		{
+			fi.dy.masa.malilib.render.RenderUtils.drawBlockBoundingBoxOutlinesBatchedFakeLines(relPos, outlineColor, 0, 1.0F, buffer);
+		}
 	}
 
 	protected BlockPos.MutableBlockPos getChunkRelativePosition(BlockPos pos)

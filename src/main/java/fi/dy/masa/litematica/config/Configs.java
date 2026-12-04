@@ -266,6 +266,7 @@ public class Configs implements IConfigHandler
         public static final ConfigBooleanHotkeyed ENABLE_SCHEMATIC_RENDERING            = new ConfigBooleanHotkeyed("enableSchematicRendering", true, "").apply(VISUALS_KEY);
         public static final ConfigBooleanHotkeyed ENABLE_SCHEMATIC_ENTITY_HITBOXES      = new ConfigBooleanHotkeyed("enableSchematicEntityHitboxes", true, "").apply(VISUALS_KEY);
         public static final ConfigBooleanHotkeyed ENABLE_SCHEMATIC_FAKE_LIGHTING        = new ConfigBooleanHotkeyed("enableSchematicFakeLighting", true, "").apply(VISUALS_KEY);
+        public static final ConfigBooleanHotkeyed HIGHLIGHT_HELD_BLOCK                  = new ConfigBooleanHotkeyed("highlightHeldBlock", false, "").apply(VISUALS_KEY);
         //public static final ConfigInteger         RENDER_SCHEMATIC_MAX_THREADS            = new ConfigInteger("renderSchematicMaxThreads", 4, 1, 16).apply(VISUALS_KEY);
         public static final ConfigDouble          GHOST_BLOCK_ALPHA                       = new ConfigDouble( "ghostBlockAlpha", 0.5, 0, 1).apply(VISUALS_KEY);
         public static final ConfigBoolean         IGNORE_EXISTING_FLUIDS                  = new ConfigBoolean("ignoreExistingFluids", false).apply(VISUALS_KEY);
@@ -321,6 +322,7 @@ public class Configs implements IConfigHandler
                 ENABLE_SCHEMATIC_FLUIDS,
                 ENABLE_SCHEMATIC_ENTITY_HITBOXES,
                 ENABLE_SCHEMATIC_FAKE_LIGHTING,
+                HIGHLIGHT_HELD_BLOCK,
                 ENABLE_SCHEMATIC_OVERLAY,
                 ENABLE_SCHEMATIC_OVERLAY_CULLING,
                 IGNORE_EXISTING_FLUIDS,
@@ -382,6 +384,7 @@ public class Configs implements IConfigHandler
                 ENABLE_SCHEMATIC_FLUIDS,
                 ENABLE_SCHEMATIC_ENTITY_HITBOXES,
                 ENABLE_SCHEMATIC_FAKE_LIGHTING,
+                HIGHLIGHT_HELD_BLOCK,
                 ENABLE_SCHEMATIC_OVERLAY,
                 ENABLE_SCHEMATIC_OVERLAY_CULLING,
                 OVERLAY_REDUCED_INNER_SIDES,
@@ -477,6 +480,7 @@ public class Configs implements IConfigHandler
         public static final ConfigColor AREA_SELECTION_BOX_SIDE_COLOR       = new ConfigColor("areaSelectionBoxSideColor",          "#30FFFFFF").apply(COLORS_KEY);
         // FIXME 26.4 (Spell Correctly)
         public static final ConfigColor HIGHLIGHT_BLOCK_IN_INV_COLOR        = new ConfigColor("hightlightBlockInInventoryColor", "#30FF30FF").apply(COLORS_KEY);
+        public static final ConfigColor HIGHLIGHT_HELD_BLOCK_COLOR          = new ConfigColor("highlightHeldBlockColor",           "#80FFAA00").apply(COLORS_KEY);
         public static final ConfigColor MATERIAL_LIST_HUD_ITEM_COUNTS       = new ConfigColor("materialListHudItemCountsColor",     "#FFFFAA00").apply(COLORS_KEY);
         public static final ConfigColor REBUILD_BREAK_OVERLAY_COLOR         = new ConfigColor("schematicRebuildBreakPlaceOverlayColor", "#4C33CC33").apply(COLORS_KEY);
         public static final ConfigColor REBUILD_BREAK_EXCEPT_OVERLAY_COLOR  = new ConfigColor("schematicRebuildBreakExceptPlaceOverlayColor", "#4CF03030").apply(COLORS_KEY);
@@ -490,6 +494,7 @@ public class Configs implements IConfigHandler
         public static final ImmutableList<IConfigBase> OPTIONS = ImmutableList.of(
                 AREA_SELECTION_BOX_SIDE_COLOR,
                 HIGHLIGHT_BLOCK_IN_INV_COLOR,
+                HIGHLIGHT_HELD_BLOCK_COLOR,
                 MATERIAL_LIST_HUD_ITEM_COUNTS,
                 REBUILD_BREAK_OVERLAY_COLOR,
                 REBUILD_BREAK_EXCEPT_OVERLAY_COLOR,

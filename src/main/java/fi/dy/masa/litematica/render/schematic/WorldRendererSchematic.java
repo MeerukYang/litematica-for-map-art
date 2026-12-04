@@ -92,6 +92,7 @@ import fi.dy.masa.litematica.config.Hotkeys;
 import fi.dy.masa.litematica.data.DataManager;
 import fi.dy.masa.litematica.mixin.entity.IMixinEntity;
 import fi.dy.masa.litematica.render.IWorldSchematicRenderer;
+import fi.dy.masa.litematica.util.HeldBlockHighlight;
 import fi.dy.masa.litematica.util.invoker.IAvatarInvoker;
 import fi.dy.masa.litematica.util.invoker.IEntityHitboxDebugRendererInvoker;
 import fi.dy.masa.litematica.util.invoker.IEntityInvoker;
@@ -137,6 +138,7 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
     private double lastTranslucentSortZ;
     private boolean needsUpdate;
     private boolean shouldDraw;
+    private int lastHighlightGeneration = -1;
 
     public WorldRendererSchematic(Minecraft mc)
     {
@@ -460,6 +462,17 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
             entity = this.mc.player;
         }
 
+        // Track the held block highlight state, and rebuild the visible schematic
+        // chunk meshes whenever the rendered highlight would change.
+        HeldBlockHighlight.update();
+        final int highlightGeneration = HeldBlockHighlight.getGeneration();
+
+        if (highlightGeneration != this.lastHighlightGeneration)
+        {
+            this.lastHighlightGeneration = highlightGeneration;
+            this.needsUpdate = true;
+        }
+
         //camera.update(this.world, entity, this.mc.options.perspective > 0, this.mc.options.perspective == 2, this.mc.getTickDelta());
 
         profiler.popPush("setup_camera");
@@ -546,6 +559,11 @@ public class WorldRendererSchematic implements IWorldSchematicRenderer
                     if (chunkRenderer != null && frustum.isVisible(chunkRenderer.getBoundingBox()))
                     {
                         //if (GuiBase.isCtrlDown()) System.out.printf("add @ %s\n", subChunk);
+                        if (chunkRenderer.getBuiltHighlightGeneration() != highlightGeneration)
+                        {
+                            chunkRenderer.setNeedsUpdate(false);
+                        }
+
                         if (chunkRenderer.needsUpdate() && chunkPos.equals(viewChunk))
                         {
                             chunkRenderer.setNeedsUpdate(true);
